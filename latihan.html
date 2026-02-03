@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Statistik Pertumbuhan Jumlah Siswa</title>
+        <!-- Chart.js Library -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <!-- Font Awesome Icons -->
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        />
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+                font-family: "Segoe UI", system-ui, sans-serif;
+            }
+
+            body {
+                background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+                color: #333;
+                line-height: 1.6;
+                padding: 20px;
+                min-height: 100vh;
+            }
+
+            .container {
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+
+            header {
+                text-align: center;
+                margin-bottom: 40px;
+                padding: 25px;
+                background: linear-gradient(to right, #2c3e50, #4a6491);
+                color: white;
+                border-radius: 15px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+                position: relative;
+                overflow: hidden;
+            }
+
+            header::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 5px;
+                background: linear-gradient(to right, #3498db, #2ecc71);
+            }
+
+            .school-info {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 15px;
+                margin-bottom: 15px;
+            }
+
+            .school-icon {
+                font-size: 2.2rem;
+                background: rgba(255, 255, 255, 0.2);
+                padding: 10px;
+                border-radius: 50%;
+            }
+
+            h1 {
+                font-size: 2.2rem;
+                margin-bottom: 10px;
+                font-weight: 700;
+            }
+
+            .subtitle {
+                font-size: 1.1rem;
+                opacity: 0.9;
+                max-width: 800px;
+                margin: 0 auto;
+            }
+
+            .dashboard {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                gap: 25px;
+                margin-bottom: 40px;
+            }
+
+            .card {
+                background: white;
+                border-radius: 15px;
+                padding: 25px;
+                box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+                transition:
+                    transform 0.3s,
+                    box-shadow 0.3s;
+                border: 1px solid rgba(0, 0, 0, 0.05);
+            }
+
+            .card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+            }
+
+            .card-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 20px;
+                padding-bottom: 15px;
+                border-bottom: 2px solid #f0f0f0;
+            }
+
+            .card-title {
+                font-size: 1.3rem;
+                font-weight: 600;
+                color: #2c3e50;
+            }
+
+            .card-icon {
+                font-size: 1.5rem;
+                color: #3498db;
+                background: #e3f2fd;
+                padding: 10px;
+                border-radius: 10px;
+            }
+
+            .chart-container {
+                position: relative;
+                height: 300px;
+                width: 100%;
+            }
+
+            .stats-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 20px;
+                margin-top: 30px;
+            }
+
+            .stat-box {
+                background: white;
+                border-radius: 12px;
+                padding: 20px;
+                text-align: center;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+                border-left: 5px solid #3498db;
+                transition: all 0.3s;
+            }
+
+            .stat-box:hover {
+                border-left-color: #2ecc71;
+                transform: scale(1.03);
+            }
+
+            .stat-value {
+                font-size: 2.2rem;
+                font-weight: 700;
+                color: #2c3e50;
+                margin-bottom: 5px;
+            }
+
+            .stat-label {
+                font-size: 0.95rem;
+                color: #7f8c8d;
+                font-weight: 500;
+            }
+
+            .stat-change {
+                display: inline-block;
+                font-size: 0.85rem;
+                padding: 4px 10px;
+                border-radius: 20px;
+                margin-top: 8px;
+                font-weight: 600;
+            }
+
+            .positive {
+                background-color: #d5f4e6;
+                color: #27ae60;
+            }
+
+            .controls {
+                display: flex;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 15px;
+                margin-bottom: 30px;
+            }
+
+            .btn {
+                padding: 12px 24px;
+                background: #3498db;
+                color: white;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 600;
+                transition: all 0.3s;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .btn:hover {
+                background: #2980b9;
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+            }
+
+            .btn-outline {
+                background: transparent;
+                border: 2px solid #3498db;
+                color: #3498db;
+            }
+
+            .btn-outline:hover {
+                background: #3498db;
+                color: white;
+            }
+
+            .legend {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 15px;
+                justify-content: center;
+                margin-top: 20px;
+            }
+
+            .legend-item {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 0.9rem;
+            }
+
+            .legend-color {
+                width: 15px;
+                height: 15px;
+                border-radius: 3px;
+            }
+
+            footer {
+                text-align: center;
+                margin-top: 50px;
+                padding-top: 20px;
+                border-top: 1px solid #ddd;
+                color: #7f8c8d;
+                font-size: 0.9rem;
+            }
+
+            .download-btn {
+                margin-top: 15px;
+                background: #2ecc71;
+            }
+
+            .download-btn:hover {
+                background: #27ae60;
+                box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+            }
+
+            /* Responsive adjustments */
+            @media (max-width: 768px) {
+                h1 {
+                    font-size: 1.8rem;
+                }
+
+                .dashboard {
+                    grid-template-columns: 1fr;
+                }
+
+                .chart-container {
+                    height: 250px;
+                }
+
+                .controls {
+                    flex-direction: column;
+                    align-items: center;
+                }
+
+                .btn {
+                    width: 100%;
+                    max-width: 300px;
+                    justify-content: center;
+                }
+
+                .stats-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+
+            @media (max-width: 480px) {
+                .stats-grid {
+                    grid-template-columns: 1fr;
+                }
+
+                .card {
+                    padding: 20px 15px;
+                }
+
+                header {
+                    padding: 20px 15px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <header>
+                <div class="school-info">
+                    <i class="fas fa-school school-icon"></i>
+                    <div>
+                        <h1>Statistik Pertumbuhan Jumlah Siswa</h1>
+                        <p class="subtitle">
+                            SMA Negeri 1 Bangunan - Data 5 Tahun Terakhir
+                            (2020-2024)
+                        </p>
+                    </div>
+                </div>
+            </header>
+
+            <div class="dashboard">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Grafik Pertumbuhan Siswa</h2>
+                        <i class="fas fa-chart-line card-icon"></i>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="studentChart"></canvas>
+                    </div>
+
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div
+                                class="legend-color"
+                                style="
+                                    background-color: rgba(52, 152, 219, 0.8);
+                                "
+                            ></div>
+                            <span>Jumlah Siswa</span>
+                        </div>
+                        <div class="legend-item">
+                            <div
+                                class="legend-color"
+                                style="
+                                    background-color: rgba(46, 204, 113, 0.8);
+                                "
+                            ></div>
+                            <span>Pertumbuhan (%)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Data Statistik</h2>
+                        <i class="fas fa-chart-bar card-icon"></i>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="stat-value">1.140</div>
+                            <div class="stat-label">Siswa 2024</div>
+                            <span class="stat-change positive">+2.7%</span>
+                        </div>
+
+                        <div class="stat-box">
+                            <div class="stat-value">2.8%</div>
+                            <div class="stat-label">
+                                Rata-rata Pertumbuhan Tahunan
+                            </div>
+                        </div>
+
+                        <div class="stat-box">
+                            <div class="stat-value">+90</div>
+                            <div class="stat-label">
+                                Total Pertumbuhan (5 Tahun)
+                            </div>
+                        </div>
+
+                        <div class="stat-box">
+                            <div class="stat-value">95%</div>
+                            <div class="stat-label">Daya Tampung Terisi</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 25px">
+                        <h3 style="margin-bottom: 10px; color: #2c3e50">
+                            Ringkasan Trend
+                        </h3>
+                        <p style="color: #555; font-size: 0.95rem">
+                            Jumlah siswa mengalami peningkatan konsisten selama
+                            5 tahun terakhir dengan rata-rata pertumbuhan 2.8%
+                            per tahun. Tahun 2022 menunjukkan pertumbuhan
+                            tertinggi sebesar 2.9%.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn" id="barChartBtn">
+                    <i class="fas fa-chart-bar"></i> Tampilkan Grafik Batang
+                </button>
+                <button class="btn btn-outline" id="lineChartBtn">
+                    <i class="fas fa-chart-line"></i> Tampilkan Grafik Garis
+                </button>
+                <button class="btn btn-outline" id="toggleGrowthBtn">
+                    <i class="fas fa-percentage"></i> Tampilkan/Sembunyikan
+                    Pertumbuhan
+                </button>
+                <button class="btn download-btn" id="downloadBtn">
+                    <i class="fas fa-download"></i> Unduh Grafik
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Tabel Data Lengkap</h2>
+                    <i class="fas fa-table card-icon"></i>
+                </div>
+                <div style="overflow-x: auto">
+                    <table
+                        style="
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-top: 10px;
+                        "
+                    >
+                        <thead>
+                            <tr style="background-color: #f8f9fa">
+                                <th
+                                    style="
+                                        padding: 15px;
+                                        text-align: left;
+                                        border-bottom: 2px solid #3498db;
+                                    "
+                                >
+                                    Tahun
+                                </th>
+                                <th
+                                    style="
+                                        padding: 15px;
+                                        text-align: left;
+                                        border-bottom: 2px solid #3498db;
+                                    "
+                                >
+                                    Jumlah Siswa
+                                </th>
+                                <th
+                                    style="
+                                        padding: 15px;
+                                        text-align: left;
+                                        border-bottom: 2px solid #3498db;
+                                    "
+                                >
+                                    Pertumbuhan
+                                </th>
+                                <th
+                                    style="
+                                        padding: 15px;
+                                        text-align: left;
+                                        border-bottom: 2px solid #3498db;
+                                    "
+                                >
+                                    Persentase Pertumbuhan
+                                </th>
+                                <th
+                                    style="
+                                        padding: 15px;
+                                        text-align: left;
+                                        border-bottom: 2px solid #3498db;
+                                    "
+                                >
+                                    Keterangan
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataTable">
+                            <!-- Data akan diisi oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <footer>
+                <p>
+                    © 2024 SMA Negeri 1 Bangunan - Departemen Data dan Statistik
+                </p>
+                <p>
+                    Data diperbarui: Januari 2024 | Sumber: Dapodik & Arsip
+                    Sekolah
+                </p>
+            </footer>
+        </div>
+
+        <script>
+            // Data siswa per tahun
+            const studentData = {
+                years: ["2020", "2021", "2022", "2023", "2024"],
+                students: [1050, 1080, 900, 1140, 1170], // Ditambahkan prediksi 2024
+                growth: [null, 2.9, 2.8, 2.7, 2.6], // Persentase pertumbuhan
+                descriptions: [
+                    "Pandemi COVID-19, pembelajaran daring",
+                    "Adaptasi new normal, hybrid learning",
+                    "Normalisasi pasca pandemi",
+                    "Penambahan program unggulan",
+                    "Prediksi: Kelas baru ditambahkan",
+                ],
+            };
+
+            // Warna untuk chart
+            const chartColors = {
+                primary: "rgba(52, 152, 219, 0.8)",
+                primaryBorder: "rgba(52, 152, 219, 1)",
+                secondary: "rgba(46, 204, 113, 0.8)",
+                secondaryBorder: "rgba(46, 204, 113, 1)",
+                background: "rgba(255, 255, 255, 0.1)",
+            };
+
+            // Inisialisasi chart
+            let studentChart;
+            let chartType = "line"; // 'line' atau 'bar'
+            let showGrowth = true;
+
+            // Format angka dengan pemisah ribuan
+            function formatNumber(num) {
+                return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            }
+
+            // Isi tabel dengan data
+            function populateTable() {
+                const tableBody = document.getElementById("dataTable");
+                tableBody.innerHTML = "";
+
+                for (let i = 0; i < studentData.years.length; i++) {
+                    const row = document.createElement("tr");
+                    row.style.borderBottom = "1px solid #f0f0f0";
+                    row.style.transition = "background-color 0.2s";
+
+                    row.onmouseenter = () =>
+                        (row.style.backgroundColor = "#f9f9f9");
+                    row.onmouseleave = () => (row.style.backgroundColor = "");
+
+                    const growthText =
+                        i === 0 ? "-" : `${studentData.growth[i]}%`;
+                    const growthClass =
+                        i === 0
+                            ? ""
+                            : studentData.growth[i] >= 2.5
+                              ? "positive"
+                              : "";
+
+                    row.innerHTML = `
+                    <td style="padding: 15px; font-weight: 600;">${studentData.years[i]}</td>
+                    <td style="padding: 15px; font-weight: 600;">${formatNumber(studentData.students[i])} siswa</td>
+                    <td style="padding: 15px;">
+                        <span class="stat-change ${growthClass}" style="display: inline-block;">${growthText}</span>
+                    </td>
+                    <td style="padding: 15px;">${i === 0 ? "-" : studentData.growth[i] + "%"}</td>
+                    <td style="padding: 15px; color: #555; font-size: 0.9rem;">${studentData.descriptions[i]}</td>
+                `;
+
+                    tableBody.appendChild(row);
+                }
+            }
+
+            // Buat atau update chart
+            function createChart() {
+                const ctx = document
+                    .getElementById("studentChart")
+                    .getContext("2d");
+
+                // Hancurkan chart sebelumnya jika ada
+                if (studentChart) {
+                    studentChart.destroy();
+                }
+
+                // Konfigurasi chart
+                const datasets = [
+                    {
+                        label: "Jumlah Siswa",
+                        data: studentData.students,
+                        borderColor: chartColors.primaryBorder,
+                        backgroundColor: chartColors.primary,
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        yAxisID: "y",
+                    },
+                ];
+
+                // Tambahkan dataset pertumbuhan jika diaktifkan
+                if (showGrowth) {
+                    datasets.push({
+                        label: "Pertumbuhan (%)",
+                        data: studentData.growth,
+                        borderColor: chartColors.secondaryBorder,
+                        backgroundColor: chartColors.secondary,
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                        fill: false,
+                        tension: 0.3,
+                        yAxisID: "y1",
+                    });
+                }
+
+                studentChart = new Chart(ctx, {
+                    type: chartType,
+                    data: {
+                        labels: studentData.years,
+                        datasets: datasets,
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: "index",
+                            intersect: false,
+                        },
+                        plugins: {
+                            legend: {
+                                display: false,
+                            },
+                            tooltip: {
+                                backgroundColor: "rgba(0, 0, 0, 0.7)",
+                                titleColor: "#fff",
+                                bodyColor: "#fff",
+                                borderColor: "rgba(255, 255, 255, 0.1)",
+                                borderWidth: 1,
+                                padding: 12,
+                                callbacks: {
+                                    label: function (context) {
+                                        let label = context.dataset.label || "";
+                                        if (label) {
+                                            label += ": ";
+                                        }
+                                        if (context.datasetIndex === 0) {
+                                            label +=
+                                                formatNumber(context.parsed.y) +
+                                                " siswa";
+                                        } else {
+                                            label += context.parsed.y + "%";
+                                        }
+                                        return label;
+                                    },
+                                },
+                            },
+                        },
+                        scales: {
+                            x: {
+                                grid: {
+                                    color: "rgba(0, 0, 0, 0.05)",
+                                },
+                                ticks: {
+                                    font: {
+                                        size: 13,
+                                        weight: "500",
+                                    },
+                                },
+                            },
+                            y: {
+                                type: "linear",
+                                display: true,
+                                position: "left",
+                                title: {
+                                    display: true,
+                                    text: "Jumlah Siswa",
+                                    font: {
+                                        size: 13,
+                                        weight: "600",
+                                    },
+                                },
+                                grid: {
+                                    color: "rgba(0, 0, 0, 0.05)",
+                                },
+                                ticks: {
+                                    callback: function (value) {
+                                        return formatNumber(value);
+                                    },
+                                    font: {
+                                        size: 12,
+                                    },
+                                },
+                            },
+                            y1: {
+                                type: "linear",
+                                display: showGrowth,
+                                position: "right",
+                                title: {
+                                    display: true,
+                                    text: "Pertumbuhan (%)",
+                                    font: {
+                                        size: 13,
+                                        weight: "600",
+                                    },
+                                },
+                                grid: {
+                                    drawOnChartArea: false,
+                                },
+                                ticks: {
+                                    callback: function (value) {
+                                        return value + "%";
+                                    },
+                                    font: {
+                                        size: 12,
+                                    },
+                                },
+                                min: 0,
+                                max: 5,
+                            },
+                        },
+                        animation: {
+                            duration: 1000,
+                            easing: "easeOutQuart",
+                        },
+                    },
+                });
+            }
+
+            // Event listeners untuk tombol
+            document
+                .getElementById("barChartBtn")
+                .addEventListener("click", function () {
+                    chartType = "bar";
+                    createChart();
+                    this.style.background = "#3498db";
+                    this.style.color = "white";
+                    document.getElementById("lineChartBtn").style.background =
+                        "transparent";
+                    document.getElementById("lineChartBtn").style.color =
+                        "#3498db";
+                });
+
+            document
+                .getElementById("lineChartBtn")
+                .addEventListener("click", function () {
+                    chartType = "line";
+                    createChart();
+                    this.style.background = "#3498db";
+                    this.style.color = "white";
+                    document.getElementById("barChartBtn").style.background =
+                        "transparent";
+                    document.getElementById("barChartBtn").style.color =
+                        "#3498db";
+                });
+
+            document
+                .getElementById("toggleGrowthBtn")
+                .addEventListener("click", function () {
+                    showGrowth = !showGrowth;
+                    createChart();
+                    this.innerHTML = showGrowth
+                        ? '<i class="fas fa-percentage"></i> Sembunyikan Pertumbuhan'
+                        : '<i class="fas fa-percentage"></i> Tampilkan Pertumbuhan';
+                });
+
+            document
+                .getElementById("downloadBtn")
+                .addEventListener("click", function () {
+                    const link = document.createElement("a");
+                    link.download = "grafik-pertumbuhan-siswa.png";
+                    link.href = document
+                        .getElementById("studentChart")
+                        .toDataURL("image/png");
+                    link.click();
+
+                    // Animasi feedback
+                    const originalText = this.innerHTML;
+                    this.innerHTML = '<i class="fas fa-check"></i> Terunduh!';
+                    this.style.background = "#27ae60";
+
+                    setTimeout(() => {
+                        this.innerHTML = originalText;
+                        this.style.background = "#2ecc71";
+                    }, 2000);
+                });
+
+            // Inisialisasi halaman
+            function init() {
+                populateTable();
+                createChart();
+
+                // Set tombol garis aktif secara default
+                document.getElementById("lineChartBtn").style.background =
+                    "#3498db";
+                document.getElementById("lineChartBtn").style.color = "white";
+            }
+
+            // Jalankan saat halaman dimuat
+            window.onload = init;
+        </script>
+    </body>
+</html>
